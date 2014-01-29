@@ -3,12 +3,16 @@
 Summary: Utilities for devices that use SCSI command sets
 Name: sg3_utils
 Version: 1.37
-Release: 2%{?dist}
+Release: 5%{?dist}
 License: GPLv2+ and BSD
 Group: Applications/System
 Source0: http://sg.danny.cz/sg/p/sg3_utils-%{version}.tgz
+Source1: rescan-scsi-bus.sh.8
+Source2: scsi-rescan.8
 # https://bugzilla.redhat.com/show_bug.cgi?id=920687
 Patch0: sg3_utils-1.37-dont-open-dev-snapshot.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=948463
+Patch1: sg3_utils-1.37-man-pages-fix.patch
 URL: http://sg.danny.cz/sg/sg3_utils.html
 Requires: %{name}-libs = %{version}-%{release}
 
@@ -47,6 +51,7 @@ developing applications.
 %prep
 %setup -q
 %patch0 -p1 -b .dev-snapshot
+%patch1 -p1 -b .man-fixes
 
 
 %build
@@ -65,6 +70,9 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/*.la
 
 install -p -m 755 scripts/%{rescan_script} $RPM_BUILD_ROOT%{_bindir}
 ( cd $RPM_BUILD_ROOT%{_bindir}; ln -sf %{rescan_script} scsi-rescan )
+
+install -p -m 644 %{SOURCE1} $RPM_BUILD_ROOT%{_mandir}/man8
+install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 
 
 %post libs -p /sbin/ldconfig
@@ -87,6 +95,17 @@ install -p -m 755 scripts/%{rescan_script} $RPM_BUILD_ROOT%{_bindir}
 
 
 %changelog
+* Wed Jan 29 2014 Dan Horák <dan@danny.cz> - 1.37-5
+- fix various man pages (#948463)
+- add man page for the rescan-scsi-bus.sh script (#948463)
+- Resolves: #948463
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.37-4
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.37-3
+- Mass rebuild 2013-12-27
+
 * Fri Oct 18 2013 Dan Horák <dan@danny.cz> - 1.37-2
 - include fix for #920687
 
