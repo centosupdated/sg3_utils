@@ -3,7 +3,7 @@
 Summary: Utilities for devices that use SCSI command sets
 Name: sg3_utils
 Version: 1.37
-Release: 5%{?dist}
+Release: 9%{?dist}
 License: GPLv2+ and BSD
 Group: Applications/System
 Source0: http://sg.danny.cz/sg/p/sg3_utils-%{version}.tgz
@@ -13,6 +13,15 @@ Source2: scsi-rescan.8
 Patch0: sg3_utils-1.37-dont-open-dev-snapshot.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=948463
 Patch1: sg3_utils-1.37-man-pages-fix.patch
+Patch2: 0001-Fix-issues-with-multi-word-device-types.patch
+Patch3: 0001-Fix-dev-null-redirect-mistakes.patch
+Patch4: 0001-Fix-syntax-error-in-if-statement-related-to-mpath-fl.patch
+Patch5: 0001-Add-upstream-updates-to-sg_inq-sg_rdac-and-sg_vpd.patch
+Patch6: sg_rdac_additional_upstream_fixes.patch
+#fix typo in nooptscan option in rescan scsi bus script (#1353941)
+Patch7: sg3_utils-1.37-rescan-scsi-typo.patch
+#document -m/--multipath option in rescan-scsi-bus.sh script (#1357851)
+Patch8: sg3_utils-1.37-rescan-scsi-missingoption.patch
 URL: http://sg.danny.cz/sg/sg3_utils.html
 Requires: %{name}-libs = %{version}-%{release}
 
@@ -52,7 +61,13 @@ developing applications.
 %setup -q
 %patch0 -p1 -b .dev-snapshot
 %patch1 -p1 -b .man-fixes
-
+%patch2 -p1 -b .mwdevtype
+%patch3 -p1 -b .rmdevnullfix
+%patch4 -p1 -b .mpathsyntaxerr
+%patch5 -p1 -b .upstream1
+%patch6 -p1 -b .upstream2
+%patch7 -p1 -b .typo
+%patch8 -p1 -b .missingopt
 
 %build
 %configure --disable-static
@@ -95,6 +110,20 @@ install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 
 
 %changelog
+* Tue Jul 19 2016 Ondrej Vasik <ovasik@redhat.com> - 1.37-9
+- rescan-scsi-bus.sh: document -m/--multipath option (#1357851) 
+
+* Thu Jul 14 2016 Josef Ridky <jridky@redhat.com> - 1.37-8
+- rescan-scsi-bus.sh: fix typo in help and man page (#1353941)
+
+* Fri Apr 15 2016 David Sommerseth <davids@redhat.com> - 1.37-7
+- Avoid deletion of /dev/null (#1298737)
+- Fix syntax error in rescan-scsi-bus related to multipath flushing (#1255564)
+- Add upstream updates to sg_inq, sg_rdac and sg_vpd (#1170719)
+
+* Fri Apr 15 2016 David Sommerseth <davids@redhat.com> - 1.37-6
+- Fix error appearing on device types described with multiple words (#1298739)
+
 * Wed Jan 29 2014 Dan Horák <dan@danny.cz> - 1.37-5
 - fix various man pages (#948463)
 - add man page for the rescan-scsi-bus.sh script (#948463)
@@ -293,15 +322,15 @@ install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 - add sgm_dd, sg_read, sg_simple4 and sg_simple16 [add mmap-ed IO support]
   * sg3_utils-0.96
 
-* Sun Sep 15 2001 - dgilbert@interlog.com
+* Sat Sep 15 2001 - dgilbert@interlog.com
 - sg_map can do inquiry; sg_dd, sgp_dd + sgq_dd dio help
   * sg3_utils-0.95
 
-* Sun Apr 19 2001 - dgilbert@interlog.com
+* Thu Apr 19 2001 - dgilbert@interlog.com
 - add sg_start, improve sginfo and sg_map [Kurt Garloff]
   * sg3_utils-0.94
 
-* Sun Mar 5 2001 - dgilbert@interlog.com
+* Mon Mar 5 2001 - dgilbert@interlog.com
 - add scsi_devfs_scan, add sg_include.h, 'coe' more general in sgp_dd
   * sg3_utils-0.93
 
@@ -309,7 +338,7 @@ install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 - clean sg_err.h include dependencies, bug fixes, Makefile in archive directory
   * sg3_utils-0.92
 
-* Mon Dec 21 2000 - dgilbert@interlog.com
+* Thu Dec 21 2000 - dgilbert@interlog.com
 - signals for sg_dd, man pages and additions for sg_rbuf and isosize
   * sg3_utils-0.91
 

@@ -34,6 +34,9 @@ flush failed multipath devices     [default: disabled]
 \fB\-i\fR, \fB\-\-issue\-lip\fR
 issue a FibreChannel LIP reset     [default: disabled]
 .TP
+\fB\-m\fR, \fB\-\-multipath\fR
+update multipath devices           [default: disabled]
+.TP
 \fB\-u\fR, \fB\-\-update\fR
 look for existing disks that have been remapped
 .TP
@@ -47,7 +50,7 @@ rescan existing devices
 remove and readd every device (DANGEROUS)
 .TP
 \fB\-\-nooptscan\fR
-don't stop looking for LUNs is 0 is not found
+don't stop looking for LUNs if 0 is not found
 .TP
 \fB\-\-color\fR
 use coloured prefixes OLD/NEW/DEL
