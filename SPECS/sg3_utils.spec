@@ -3,12 +3,18 @@
 Summary: Utilities for devices that use SCSI command sets
 Name: sg3_utils
 Version: 1.44
-Release: 2%{?dist}
+Release: 3%{?dist}
 License: GPLv2+ and BSD
 Group: Applications/System
 Source0: http://sg.danny.cz/sg/p/sg3_utils-%{version}.tar.xz
 Source2: scsi-rescan.8
 Patch0: BZ_1633235-sg3_utils-1.44-covscan-fix.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1683343
+# sg_turs: improper usage show
+Patch1: sg_turs-help.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1627657
+# sg_raw -V fail
+Patch2: sg_raw-version.patch
 URL: http://sg.danny.cz/sg/sg3_utils.html
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 
@@ -86,6 +92,10 @@ install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 
 
 %changelog
+* Tue May 28 2019 Tomas Bzatek <tbzatek@redhat.com> - 1.44-3
+- Fix sg_turs help invocation in an old mode (#1683343)
+- Fix sg_raw printing error about device not specified on version request (#1627657)
+
 * Fri Sep 28 2018 Gris Ge <fge@redhat.com> - 1.44-2
 - Fix coverity scan warninings (RHBZ#1633235)
 
