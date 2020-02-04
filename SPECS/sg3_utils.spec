@@ -3,7 +3,7 @@
 Summary: Utilities for devices that use SCSI command sets
 Name: sg3_utils
 Version: 1.37
-Release: 18%{?dist}.1
+Release: 18%{?dist}.2
 License: GPLv2+ and BSD
 Group: Applications/System
 Source0: http://sg.danny.cz/sg/p/sg3_utils-%{version}.tgz
@@ -139,6 +139,9 @@ install -m 0755 %{SOURCE4} $RPM_BUILD_ROOT%{_prefix}/lib/udev/
 
 
 %changelog
+* Thu Jan 09 2020 Tomas Bzatek <tbzatek@redhat.com> 1.37-18.el7_7.2
+- Fix the 59-fc-wwpn-id.rules syntax (#1788876)
+
 * Fri Aug 16 2019 Tomas Bzatek <tbzatek@redhat.com> 1.37-18.el7_7.1
 - Add 59-fc-wwpn-id.rules (#1684302)
 
