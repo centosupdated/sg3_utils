@@ -3,11 +3,13 @@
 Summary: Utilities for devices that use SCSI command sets
 Name: sg3_utils
 Version: 1.44
-Release: 3%{?dist}
+Release: 5%{?dist}
 License: GPLv2+ and BSD
 Group: Applications/System
 Source0: http://sg.danny.cz/sg/p/sg3_utils-%{version}.tar.xz
 Source2: scsi-rescan.8
+Source10: 40-usb-blacklist.rules
+Source11: 59-fc-wwpn-id.rules
 Patch0: BZ_1633235-sg3_utils-1.44-covscan-fix.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1683343
 # sg_turs: improper usage show
@@ -15,8 +17,13 @@ Patch1: sg_turs-help.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1627657
 # sg_raw -V fail
 Patch2: sg_raw-version.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1760847
+# FC_TARGET_LUN attribute assigned for non FC device
+Patch3: fc_wwpn_id-non_FC-devices.patch
 URL: http://sg.danny.cz/sg/sg3_utils.html
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
+BuildRequires: systemd
+
 
 
 %description
@@ -71,6 +78,15 @@ install -p -m 755 scripts/%{rescan_script} $RPM_BUILD_ROOT%{_bindir}
 
 install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 
+# install all extra udev rules
+mkdir -p $RPM_BUILD_ROOT%{_udevrulesdir}
+mkdir -p $RPM_BUILD_ROOT/usr/lib/udev
+install -p -m 644 scripts/55-scsi-sg3_id.rules $RPM_BUILD_ROOT%{_udevrulesdir}/61-scsi-sg3_id.rules
+install -p -m 644 scripts/58-scsi-sg3_symlink.rules $RPM_BUILD_ROOT%{_udevrulesdir}/63-scsi-sg3_symlink.rules
+install -p -m 644 %{SOURCE10} $RPM_BUILD_ROOT%{_udevrulesdir}
+install -p -m 644 %{SOURCE11} $RPM_BUILD_ROOT%{_udevrulesdir}/63-fc-wwpn-id.rules
+install -p -m 755 scripts/fc_wwpn_id $RPM_BUILD_ROOT/usr/lib/udev
+
 
 %post libs -p /sbin/ldconfig
 
@@ -81,6 +97,11 @@ install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 %doc AUTHORS BSD_LICENSE COPYING COVERAGE CREDITS ChangeLog README README.sg_start
 %{_bindir}/*
 %{_mandir}/man8/*
+%{_udevrulesdir}/61-scsi-sg3_id.rules
+%{_udevrulesdir}/63-scsi-sg3_symlink.rules
+%{_udevrulesdir}/63-fc-wwpn-id.rules
+%{_udevrulesdir}/40-usb-blacklist.rules
+/usr/lib/udev/*
 
 %files libs
 %doc BSD_LICENSE COPYING
@@ -92,6 +113,12 @@ install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 
 
 %changelog
+* Thu Jan 02 2020 Tomas Bzatek <tbzatek@redhat.com> - 1.44-5
+- Reorder the udev rules to run after 60-persistent-storage.rules (RHBZ #1785062)
+
+* Tue Dec 10 2019 Tomas Bzatek <tbzatek@redhat.com> - 1.44-4
+- Enable supplemental udev rules by default (RHBZ #1746414)
+
 * Tue May 28 2019 Tomas Bzatek <tbzatek@redhat.com> - 1.44-3
 - Fix sg_turs help invocation in an old mode (#1683343)
 - Fix sg_raw printing error about device not specified on version request (#1627657)
