@@ -2,30 +2,42 @@
 
 Summary: Utilities for devices that use SCSI command sets
 Name: sg3_utils
-Version: 1.44
-Release: 5%{?dist}
+Epoch:   1
+Version: 1.37
+Release: 19%{?dist}
 License: GPLv2+ and BSD
 Group: Applications/System
-Source0: http://sg.danny.cz/sg/p/sg3_utils-%{version}.tar.xz
+Source0: http://sg.danny.cz/sg/p/sg3_utils-%{version}.tgz
+Source1: rescan-scsi-bus.sh.8
 Source2: scsi-rescan.8
-Source10: 40-usb-blacklist.rules
-Source11: 59-fc-wwpn-id.rules
-Patch0: BZ_1633235-sg3_utils-1.44-covscan-fix.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1683343
-# sg_turs: improper usage show
-Patch1: sg_turs-help.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=1627657
-# sg_raw -V fail
-Patch2: sg_raw-version.patch
-Patch3: 0001-Fix-issues-with-multi-word-device-types.patch
-Patch4: 0001-Fix-dev-null-redirect-mistakes.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1684302
+# [HPE 7.6 Bug] Fibre Channel NPIV - device names in /dev/disk/by-path are not persistent / unique
+Source3: 59-fc-wwpn-id.rules
+Source4: fc_wwpn_id
+# https://bugzilla.redhat.com/show_bug.cgi?id=920687
+Patch0: sg3_utils-1.37-dont-open-dev-snapshot.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=948463
+Patch1: sg3_utils-1.37-man-pages-fix.patch
+Patch2: 0001-Fix-issues-with-multi-word-device-types.patch
+Patch3: 0001-Fix-dev-null-redirect-mistakes.patch
+Patch4: 0001-Fix-syntax-error-in-if-statement-related-to-mpath-fl.patch
+Patch5: 0001-Add-upstream-updates-to-sg_inq-sg_rdac-and-sg_vpd.patch
+Patch6: sg_rdac_additional_upstream_fixes.patch
 #fix typo in nooptscan option in rescan scsi bus script (#1353941)
-Patch5: sg3_utils-1.37-rescan-scsi-typo.patch
-Patch6: BZ_1359282_sg_requests_fix_manpage.patch
+Patch7: sg3_utils-1.37-rescan-scsi-typo.patch
+#document -m/--multipath option in rescan-scsi-bus.sh script (#1357851)
+Patch8: sg3_utils-1.37-rescan-scsi-missingoption.patch
+Patch9: BZ_1380744-rescan-scsi-bus.sh-Add-lunsearch-filter-to-searchexi.patch
+Patch10: BZ_1360915-rescan-scsi-bus.sh-Fixup-help-text-for-forcerescan.patch
+Patch11: sg3_utils_manpage_and_cli_help_message_fixes.patch
+Patch12: BZ_1400491_rescan-scsi-bus.sh_ignore_rev_change.patch
+Patch13: BZ_1359274_sg_logs_fix_inline_help.patch
+Patch14: BZ_1359282_sg_requests_fix_manpage.patch
+Patch15: BZ_1359286_sg_senddiag_fix_help.patch
+Patch16: BZ_1359292_sg_write_buffer_fix_help.patch
+Patch17: BZ_1601797_sg_turs_usage.patch
 URL: http://sg.danny.cz/sg/sg3_utils.html
-Requires: %{name}-libs%{?_isa} = %{version}-%{release}
-BuildRequires: systemd
-
+Requires: %{name}-libs = %{?epoch:%{epoch}:}%{version}-%{release}
 
 
 %description
@@ -52,7 +64,8 @@ This package contains the shared library for %{name}.
 %package devel
 Summary: Development library and header files for the sg3_utils library
 Group: Development/Libraries
-Requires: %{name}-libs%{?_isa} = %{version}-%{release}
+Requires: %{name}-libs = %{?epoch:%{epoch}:}%{version}-%{release}
+Requires: glibc-headers
 
 %description devel
 This package contains the %{name} library and its header files for
@@ -60,13 +73,24 @@ developing applications.
 
 %prep
 %setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
+%patch0 -p1 -b .dev-snapshot
+%patch1 -p1 -b .man-fixes
+%patch2 -p1 -b .mwdevtype
+%patch3 -p1 -b .rmdevnullfix
+%patch4 -p1 -b .mpathsyntaxerr
+%patch5 -p1 -b .upstream1
+%patch6 -p1 -b .upstream2
+%patch7 -p1 -b .typo
+%patch8 -p1 -b .missingopt
+%patch9 -p1 -b .rescan_all_lun
+%patch10 -p1 -b .help_forcerescan_forceremove
+%patch11 -p1 -b .help_and_man_fixes
+%patch12 -p1 -b .ignore_rev_change
+%patch13 -p1 -b .sg_log_inline_help
+%patch14 -p1 -b .sg_requests_man
+%patch15 -p1 -b .sg_senddiag_help
+%patch16 -p1 -b .sg_write_buffer_help
+%patch17 -p1 -b .sg_turs_usage
 
 %build
 %configure --disable-static
@@ -85,16 +109,13 @@ rm -rf $RPM_BUILD_ROOT/%{_libdir}/*.la
 install -p -m 755 scripts/%{rescan_script} $RPM_BUILD_ROOT%{_bindir}
 ( cd $RPM_BUILD_ROOT%{_bindir}; ln -sf %{rescan_script} scsi-rescan )
 
+install -p -m 644 %{SOURCE1} $RPM_BUILD_ROOT%{_mandir}/man8
 install -p -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_mandir}/man8
 
-# install all extra udev rules
 mkdir -p $RPM_BUILD_ROOT%{_udevrulesdir}
-mkdir -p $RPM_BUILD_ROOT/usr/lib/udev
-install -p -m 644 scripts/55-scsi-sg3_id.rules $RPM_BUILD_ROOT%{_udevrulesdir}
-install -p -m 644 scripts/58-scsi-sg3_symlink.rules $RPM_BUILD_ROOT%{_udevrulesdir}
-install -p -m 644 %{SOURCE10} $RPM_BUILD_ROOT%{_udevrulesdir}
-install -p -m 644 %{SOURCE11} $RPM_BUILD_ROOT%{_udevrulesdir}
-install -p -m 755 scripts/fc_wwpn_id $RPM_BUILD_ROOT/usr/lib/udev
+mkdir -p $RPM_BUILD_ROOT%{_prefix}/lib/udev
+install -p -m 644 %{SOURCE3} $RPM_BUILD_ROOT%{_udevrulesdir}/63-fc-wwpn-id.rules
+install -p -m 755 %{SOURCE4} $RPM_BUILD_ROOT%{_prefix}/lib/udev/
 
 
 %post libs -p /sbin/ldconfig
@@ -106,8 +127,8 @@ install -p -m 755 scripts/fc_wwpn_id $RPM_BUILD_ROOT/usr/lib/udev
 %doc AUTHORS BSD_LICENSE COPYING COVERAGE CREDITS ChangeLog README README.sg_start
 %{_bindir}/*
 %{_mandir}/man8/*
-%{_udevrulesdir}/*.rules
-/usr/lib/udev/*
+%{_udevrulesdir}/63-fc-wwpn-id.rules
+%{_prefix}/lib/udev/fc_wwpn_id
 
 %files libs
 %doc BSD_LICENSE COPYING
@@ -117,13 +138,12 @@ install -p -m 755 scripts/fc_wwpn_id $RPM_BUILD_ROOT/usr/lib/udev
 %{_includedir}/scsi/*.h
 %{_libdir}/*.so
 
-%changelog
-* Tue Sep 24 2019 Tomas Bzatek <tbzatek@redhat.com> 1.44-5
-- Fix 59-fc-wwpn-id.rules syntax (RHBZ #1750417)
 
-* Thu Aug 15 2019 Tomas Bzatek <tbzatek@redhat.com> 1.44-4
-- Rebase to 1.44 release
-- Enable supplemental udev rules by default (RHBZ #1683673, #1684302)
+%changelog
+* Fri Jan 10 2020 Tomas Bzatek <tbzatek@redhat.com> 1:1.37-19
+- Reorder 59-fc-wwpn-id.rules to run after 60-persistent-storage.rules (#1785303)
+- Fix the 59-fc-wwpn-id.rules syntax (#1750417)
+- Add 59-fc-wwpn-id.rules (#1684302)
 
 * Tue Feb 26 2019 Tomas Bzatek <tbzatek@redhat.com> 1.37-18
 - Fix sg_turs help invocation in an old mode (#1601797)

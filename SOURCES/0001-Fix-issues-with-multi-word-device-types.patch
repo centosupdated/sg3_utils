@@ -19,10 +19,10 @@ index 81112c1..7ec9323
 --- a/scripts/rescan-scsi-bus.sh
 +++ b/scripts/rescan-scsi-bus.sh
 @@ -278,7 +278,9 @@ testonline ()
-       fi
+     return 1
    fi
-   TMPSTR=`echo "$SCSISTR" | sed -n 's/.*Type: *\(.*\) *ANSI.*/\1/p' | sed 's/ *$//g'`
--  if [ "$TMPSTR" != "$TYPE" ] ; then
+   TMPSTR=`echo "$SCSISTR" | sed -n 's/.*Type: *\(.*\) *ANSI.*/\1/p'`
+-  if [ $TMPSTR != $TYPE ] ; then
 +  NTMPSTR="$(sed -e 's/[[:space:]]*$//' -e 's/^[[:space:]]*//' <<<${TMPSTR})"
 +  NTYPE="$(sed -e 's/[[:space:]]*$//' -e 's/^[[:space:]]*//' <<<${TYPE})"
 +  if [ "$NTMPSTR" != "$NTYPE" ] ; then
