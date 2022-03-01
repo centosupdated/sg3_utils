@@ -4,11 +4,26 @@
 Summary: Utilities for devices that use SCSI command sets
 Name:    sg3_utils
 Version: 1.47
-Release: 6%{?dist}
+Release: 7%{?dist}
 License: GPLv2+ and BSD
 URL:     https://sg.danny.cz/sg/sg3_utils.html
 Source0: https://sg.danny.cz/sg/p/sg3_utils-%{version}.tar.xz
 Source2: scsi-rescan.8
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2044433
+# Covscan fixes
+Patch0:  sg3_utils-1.48-initialize_sense_buffers.patch
+Patch1:  sg3_utils-1.48-covscan_fixes.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2036718
+# sg_readcap man page contains duplicate -R options
+Patch2:  sg_readcap-man.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2035382
+# rescan-scsi-bus.sh output shows tab (\t) and newline (\n) characters in output
+Patch3:  rescan-scsi-bus_printf.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2036005
+# https://bugzilla.redhat.com/show_bug.cgi?id=2035362
+# rescan-scsi-bus.sh with "-r" switch deletes all scsi devices, especially boot disk which causes the system to hang
+Patch4:  rescan-scsi-bus_sg_inq-parse.patch
 
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 BuildRequires: make
@@ -105,6 +120,12 @@ install -p -m 755 scripts/fc_wwpn_id $RPM_BUILD_ROOT%{_udevlibdir}
 
 
 %changelog
+* Thu Jan 27 2022 Tomas Bzatek <tbzatek@redhat.com> - 1.47-7
+- Fix sg_inq parsing in rescan-scsi-bus.sh (#2036005,#2035362)
+- Fix rescan-scsi-bus.sh summary print (#2035382)
+- sg_readcap --zbc man page switch fix (#2036718)
+- Various Covscan fixes (#2044433)
+
 * Mon Nov 15 2021 Tomas Bzatek <tbzatek@redhat.com> - 1.47-6
 - update to stable version 1.47 (svn: r919) (#2011810)
 
