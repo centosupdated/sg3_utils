@@ -4,7 +4,7 @@
 Summary: Utilities for devices that use SCSI command sets
 Name:    sg3_utils
 Version: 1.47
-Release: 7%{?dist}
+Release: 8%{?dist}
 License: GPLv2+ and BSD
 URL:     https://sg.danny.cz/sg/sg3_utils.html
 Source0: https://sg.danny.cz/sg/p/sg3_utils-%{version}.tar.xz
@@ -24,6 +24,9 @@ Patch3:  rescan-scsi-bus_printf.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2035362
 # rescan-scsi-bus.sh with "-r" switch deletes all scsi devices, especially boot disk which causes the system to hang
 Patch4:  rescan-scsi-bus_sg_inq-parse.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2052512
+# rescan-scsi-bus.sh: Fix scanning progress output
+Patch5:  sg3_utils-1.48-rescan-scsi-bus.sh_seq_-s.patch
 
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 BuildRequires: make
@@ -120,6 +123,9 @@ install -p -m 755 scripts/fc_wwpn_id $RPM_BUILD_ROOT%{_udevlibdir}
 
 
 %changelog
+* Fri Feb 11 2022 Tomas Bzatek <tbzatek@redhat.com> - 1.47-8
+- Fix scanning progress output (#2052512)
+
 * Thu Jan 27 2022 Tomas Bzatek <tbzatek@redhat.com> - 1.47-7
 - Fix sg_inq parsing in rescan-scsi-bus.sh (#2036005,#2035362)
 - Fix rescan-scsi-bus.sh summary print (#2035382)
