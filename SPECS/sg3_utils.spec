@@ -3,7 +3,7 @@
 Summary: Utilities for devices that use SCSI command sets
 Name: sg3_utils
 Version: 1.44
-Release: 5%{?dist}
+Release: 6%{?dist}
 License: GPLv2+ and BSD
 Group: Applications/System
 Source0: http://sg.danny.cz/sg/p/sg3_utils-%{version}.tar.xz
@@ -20,6 +20,9 @@ Patch2: sg_raw-version.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=1760847
 # FC_TARGET_LUN attribute assigned for non FC device
 Patch3: fc_wwpn_id-non_FC-devices.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2078107
+# sg_ses: --page= is incorrectly overridden when --control and --data= are also used
+Patch4: sg_ses-1.45-page_control_data_args.patch
 URL: http://sg.danny.cz/sg/sg3_utils.html
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 BuildRequires: systemd
@@ -113,6 +116,9 @@ install -p -m 755 scripts/fc_wwpn_id $RPM_BUILD_ROOT/usr/lib/udev
 
 
 %changelog
+* Wed Jun 08 2022 Tomas Bzatek <tbzatek@redhat.com> - 1.44-6
+- Fix sg_ses --page argument override when --control and --data are specified (#2078107)
+
 * Thu Jan 02 2020 Tomas Bzatek <tbzatek@redhat.com> - 1.44-5
 - Reorder the udev rules to run after 60-persistent-storage.rules (RHBZ #1785062)
 
