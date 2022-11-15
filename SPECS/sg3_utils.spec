@@ -4,7 +4,7 @@
 Summary: Utilities for devices that use SCSI command sets
 Name:    sg3_utils
 Version: 1.47
-Release: 8%{?dist}
+Release: 9%{?dist}
 License: GPLv2+ and BSD
 URL:     https://sg.danny.cz/sg/sg3_utils.html
 Source0: https://sg.danny.cz/sg/p/sg3_utils-%{version}.tar.xz
@@ -27,6 +27,9 @@ Patch4:  rescan-scsi-bus_sg_inq-parse.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2052512
 # rescan-scsi-bus.sh: Fix scanning progress output
 Patch5:  sg3_utils-1.48-rescan-scsi-bus.sh_seq_-s.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2073146
+# missing new line in sg_vpd output
+Patch6:  sg3_utils-1.48-sg_vpd_vendor-Fix-missing-newline-in-the-svpd_decode.patch
 
 Requires: %{name}-libs%{?_isa} = %{version}-%{release}
 BuildRequires: make
@@ -123,6 +126,9 @@ install -p -m 755 scripts/fc_wwpn_id $RPM_BUILD_ROOT%{_udevlibdir}
 
 
 %changelog
+* Wed Jun 15 2022 Tomas Bzatek <tbzatek@redhat.com> - 1.47-9
+- Fix missing newline in sg_vpd output (#2073146)
+
 * Fri Feb 11 2022 Tomas Bzatek <tbzatek@redhat.com> - 1.47-8
 - Fix scanning progress output (#2052512)
 
